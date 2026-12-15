@@ -11,7 +11,6 @@ The dataset contains 7,043 customer records and 21 columns, including customer s
 - [View the dataset on IBM’s GitHub](https://github.com/IBM/telco-customer-churn-on-icp4d/blob/master/data/Telco-Customer-Churn.csv)
 - [Download the CSV directly](https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv)
 
-The CSV is not included in this repository. Download it and place it in the project root beside `code.ipynb`. Keep the filename as `Telco-Customer-Churn.csv`.
 
 ## Project files
 
