@@ -80,7 +80,7 @@ Open `code.ipynb` and run the cells from top to bottom.
 | Logistic Regression (`class_weight="balanced"`) | 0.517 | 0.801 | 0.628 | 0.846 |
 | Random Forest (`class_weight="balanced"`) | 0.568 | 0.640 | 0.602 | 0.823 |
 
-Balanced logistic regression has the best F1 and by far the best recall. Its ROC-AUC matches the baseline because `class_weight` shifts the decision threshold but does not change how well customers are ranked. Exact values may differ slightly between library versions.
+Balanced logistic regression has the best F1 and by far the best recall. Its ROC-AUC matches the baseline because `class_weight` shifts the decision threshold but does not change how well customers are ranked.
 
 ## Threshold tuning
 
