@@ -1,12 +1,21 @@
 # Customer Churn Prediction
 
-A learning project exploring customer churn with the IBM Telco Customer Churn sample dataset. The goal is to build and evaluate models that predict the `Churn` label provided in the dataset.
+A machine learning project that predicts which telecom customers are likely to leave, using the IBM Telco Customer Churn sample dataset. The goal is to predict the `Churn` label provided in the dataset and to evaluate the model honestly, using cross-validation for model and threshold choices and a held-out test set for the final result.
 
-**Project status:** In progress. Model comparison is done on the training data; the held-out test set has not been used yet.
+## Results at a glance
+
+| | |
+|---|---|
+| Final model | Logistic Regression with `class_weight="balanced"` |
+| Decision threshold | 0.60 (best cross-validated F1 on training data) |
+| Test set, churn class | Precision **0.54**, Recall **0.71**, F1 **0.61** |
+| Test set ROC-AUC | **0.84** |
+
+The model catches about 7 in 10 customers who churn, but roughly 46% of the customers it flags would not have left. This is a reasonable trade-off if a retention offer is cheap compared with losing a customer.
 
 ## Dataset
 
-The dataset contains 7,043 customer records and 21 columns, including customer services, account details, charges, and the `Churn` target (`Yes` or `No`). About 26.5% of customers churn, so the classes are imbalanced.
+The dataset contains 7,043 customer records and 21 columns, including customer services, account details, charges, and the `Churn` target (`Yes` or `No`). About 26.5% of customers churn, so the classes are imbalanced and plain accuracy would be misleading.
 
 Source:
 
@@ -50,12 +59,16 @@ Open `code.ipynb` and run the cells from top to bottom.
 
 ## Workflow
 
-1. Load and inspect the data (`info`, `describe`, missing values, duplicates, class counts).
-2. Convert `TotalCharges` to numeric. It is stored as text because of blank values, which become missing.
-3. Drop `customerID` and encode the target as 0 (no churn) and 1 (churn).
+1. Load the data and convert `TotalCharges` to numbers. It is stored as text because of blank values.
+2. Fill the 11 missing `TotalCharges` values with 0. All of these customers have `tenure = 0`, meaning they had not been billed yet.
+3. Drop `customerID` and encode the target as 0 (stayed) and 1 (churned).
 4. Make a stratified 80/20 train/test split so both sets keep the same churn rate.
-5. Build a preprocessing pipeline: median imputation and scaling for numeric columns, most-frequent imputation and one-hot encoding for categorical columns. Preprocessing is fitted inside each cross-validation fold, so no information leaks from validation data.
-6. Compare models using 5-fold stratified cross-validation on the training set only.
+5. Explore the training data (churn rate by contract, internet service and tenure).
+6. Build a preprocessing pipeline: median imputation and scaling for numeric columns, most-frequent imputation and one-hot encoding for categorical columns. It is fitted inside each cross-validation fold, so no information leaks from validation data.
+7. Compare models with 5-fold stratified cross-validation on the training set only.
+8. Choose a decision threshold from out-of-fold probabilities on the training set.
+9. Evaluate the final model once on the held-out test set.
+10. Inspect the logistic regression coefficients.
 
 ## Model comparison
 
@@ -64,26 +77,59 @@ Open `code.ipynb` and run the cells from top to bottom.
 | Model | Precision | Recall | F1 | ROC-AUC |
 |---|---|---|---|---|
 | Logistic Regression (baseline) | 0.653 | 0.543 | 0.592 | 0.846 |
-| Logistic Regression (`class_weight="balanced"`) | 0.516 | 0.801 | 0.628 | 0.846 |
-| Random Forest (`class_weight="balanced"`) | 0.565 | 0.641 | 0.601 | 0.822 |
+| Logistic Regression (`class_weight="balanced"`) | 0.517 | 0.801 | 0.628 | 0.846 |
+| Random Forest (`class_weight="balanced"`) | 0.568 | 0.640 | 0.602 | 0.823 |
 
-**Current front-runner:** balanced logistic regression. It has the best F1 and by far the best recall, catching about 80% of churners.
+Balanced logistic regression has the best F1 and by far the best recall. Its ROC-AUC matches the baseline because `class_weight` shifts the decision threshold but does not change how well customers are ranked. Exact values may differ slightly between library versions.
 
-**Trade-off:** `class_weight="balanced"` does not improve the ranking of customers (ROC-AUC is the same as the baseline). It moves the decision threshold so more customers are flagged. Recall goes up and precision goes down, meaning roughly half of flagged customers would not actually have left. This is acceptable if a retention offer is cheap compared with losing a customer.
+## Threshold tuning
 
-## Evaluation
+A customer is flagged as a churner when the predicted churn probability is at least the threshold. Using out-of-fold probabilities on the training set, F1 peaks at a threshold of **0.60**.
 
-The final model will be evaluated once on the held-out test set, reporting precision, recall, F1, ROC-AUC and a confusion matrix for customers who churn. Accuracy will be included for context but not used on its own.
+| Threshold | Precision | Recall | F1 | Share flagged |
+|---|---|---|---|---|
+| 0.50 | 0.517 | 0.801 | 0.628 | 41.1% |
+| **0.60** | **0.572** | **0.719** | **0.637** | **33.4%** |
+| 0.70 | 0.629 | 0.593 | 0.610 | 25.0% |
 
-**Final test-set results:** Pending.
+A lower threshold catches more churners but wastes more offers on customers who would have stayed. A higher threshold does the opposite. The right value depends on the real cost of a retention offer versus a lost customer.
 
-## Next steps
+## Final test-set results
 
-- Tune the decision threshold using cross-validated probabilities.
-- Tune hyperparameters with cross-validation on the training set.
-- Inspect logistic regression coefficients to see which features drive churn.
-- Run the final evaluation on the test set.
+The final model was trained on the full training set and evaluated once on the held-out test set (1,409 customers) at the 0.60 threshold. The model and threshold were fixed using training data only.
+
+| Class | Precision | Recall | F1 | Support |
+|---|---|---|---|---|
+| No churn | 0.88 | 0.78 | 0.83 | 1,035 |
+| Churn | 0.54 | 0.71 | 0.61 | 374 |
+
+ROC-AUC on the test set: **0.842**
+
+Confusion matrix:
+
+| | Predicted: No churn | Predicted: Churn |
+|---|---|---|
+| **Actual: No churn** | 810 | 225 |
+| **Actual: Churn** | 110 | 264 |
+
+## Key drivers of churn
+
+From the training data and the logistic regression coefficients:
+
+- **Contract type:** month-to-month customers churn far more than one- or two-year customers.
+- **Internet service:** fiber-optic customers churn more than DSL or no-internet customers.
+- **Tenure:** new customers are the most likely to leave, and the longer someone stays, the less likely they are to churn.
+
+`tenure`, `MonthlyCharges` and `TotalCharges` are strongly related, so their individual coefficients should not be over-interpreted.
 
 ## Limitations
 
-This is a learning project using a sample dataset. The dataset does not include an explicit observation date or a defined future churn window, so the model predicts the dataset's existing `Churn` label. Its results should not be treated as evidence of future performance on a real customer population.
+- This is a public sample dataset with no observation date or defined future churn window, so the model predicts the dataset's existing `Churn` label. It should not be treated as evidence of performance on a real customer population.
+- Hyperparameters were not tuned; this is a baseline.
+- The threshold is chosen to maximise F1. A real deployment should choose it from the actual cost of a retention offer versus a lost customer.
+
+## Next steps
+
+- Tune hyperparameters with cross-validation.
+- Try gradient boosting models.
+- Choose the threshold using a cost-based approach.
