@@ -60,10 +60,9 @@ Upload a CSV with the same columns as `Telco-Customer-Churn.csv`. `customerID` a
 
 The app shows a data preview, the number and share of customers flagged, each customer's churn score, a breakdown chart and a CSV download.
 
-**Reading the scores:** the model uses balanced class weights, so the "Churn probability (%)" values run higher than real churn rates. On the test set they average about 42%, while the actual churn rate is 26.5%. Use them to rank and flag customers, not as exact probabilities.
+**Reading the scores:** "Churn risk score" runs from 0 to 100 and ranks customers by risk. It is not the exact chance of leaving, because balanced class weights push scores higher than real churn rates.
 
-The app does not yet validate uploads. Missing columns cause an error, unrecognised categories are scored without a warning, and unreadable `TotalCharges` values are treated as 0.
-
+The app reports missing columns. It does not check values: unrecognised categories are scored without a warning, and unreadable `TotalCharges` values are treated as 0.
 ## Run the notebooks
 
 ```bash
