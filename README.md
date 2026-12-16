@@ -26,8 +26,13 @@ Source:
 
 ```text
 CUSTOMER-CHURN-PREDICTION/
+<<<<<<< Updated upstream
 ├── code.ipynb                # Main analysis: logistic regression pipeline
 ├── xgboost_experiment.ipynb  # Extended analysis: XGBoost vs logistic regression
+=======
+|── 01_logistic_regression.ipynb  # Main analysis: logistic regression pipeline
+|── 02_xgboost_experiment.ipynb   # Extended analysis: XGBoost vs logistic regression
+>>>>>>> Stashed changes
 ├── README.md
 ├── requirements.txt          # Python dependencies
 └── Telco-Customer-Churn.csv  # IBM Telco churn dataset
@@ -56,7 +61,7 @@ Start Jupyter:
 jupyter notebook
 ```
 
-Open `code.ipynb` and run the cells from top to bottom.
+Open `01_logistic_regression.ipynb` and run the cells from top to bottom. A longer follow-up, `02_xgboost_experiment.ipynb`, compares XGBoost against it.
 
 ## Workflow
 
@@ -125,7 +130,7 @@ From the training data and the logistic regression coefficients:
 
 ## XGBoost experiment
 
-`xgboost_experiment.ipynb` repeats the full workflow and adds XGBoost to ask whether a gradient boosting model does better. Running it also saves the final fitted pipeline and its threshold to `model.joblib` for later deployment.
+`02_xgboost_experiment.ipynb` repeats the full workflow and adds XGBoost to ask whether a gradient boosting model does better. Running it also saves the final fitted pipeline and its threshold to `model.joblib` for later deployment.
 
 5-fold stratified cross-validation on the training data (churn class):
 
