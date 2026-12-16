@@ -11,6 +11,8 @@ A machine learning project that predicts which telecom customers are likely to l
 | Test set, churn class | Precision **0.54**, Recall **0.71**, F1 **0.61** |
 | Test set ROC-AUC | **0.84** |
 
+It includes a Streamlit app that scores an uploaded CSV of customers.
+
 The model catches about 7 in 10 customers who churn, but roughly 46% of the customers it flags would not have left. This is a reasonable trade-off if a retention offer is cheap compared with losing a customer.
 
 ## Dataset
@@ -27,36 +29,48 @@ Source:
 ```text
 CUSTOMER-CHURN-PREDICTION/
 ├── 01_logistic_regression.ipynb  # Main analysis: logistic regression pipeline
-├── 02_xgboost_experiment.ipynb   # Extended analysis: XGBoost vs logistic regression
+├── 02_xgboost_experiment.ipynb   # XGBoost vs logistic regression, saves the model
+├── app.py                        # Streamlit app for scoring customers
+├── model.joblib                  # Saved pipeline and decision threshold
 ├── README.md
 ├── requirements.txt              # Python dependencies
 └── Telco-Customer-Churn.csv      # IBM Telco churn dataset
 ```
 
-## Setup and run
-
-From the project folder, create and activate a virtual environment, then install the dependencies:
+## Setup
 
 ```bash
+git clone https://github.com/harsh-d1221/CUSTOMER-CHURN-PREDICTION.git
+cd CUSTOMER-CHURN-PREDICTION
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-On Windows, activate the environment with:
+`model.joblib` was saved with scikit-learn 1.9.1. If it fails to load or warns about versions, run `python -m pip install scikit-learn==1.9.1`.
 
-```powershell
-.venv\Scripts\activate
+## Run the app
+
+```bash
+streamlit run app.py
 ```
 
-Start Jupyter:
+Upload a CSV with the same columns as `Telco-Customer-Churn.csv`. `customerID` and the 19 feature columns are required, and `Churn` is optional. To try it, upload the included dataset. Most of those rows were used in training, so this is a demo and not an evaluation.
+
+The app shows a data preview, the number and share of customers flagged, each customer's churn score, a breakdown chart and a CSV download.
+
+**Reading the scores:** the model uses balanced class weights, so the "Churn probability (%)" values run higher than real churn rates. On the test set they average about 42%, while the actual churn rate is 26.5%. Use them to rank and flag customers, not as exact probabilities.
+
+The app does not yet validate uploads. Missing columns cause an error, unrecognised categories are scored without a warning, and unreadable `TotalCharges` values are treated as 0.
+
+## Run the notebooks
 
 ```bash
 jupyter notebook
 ```
 
-Open `01_logistic_regression.ipynb` and run the cells from top to bottom. A longer follow-up, `02_xgboost_experiment.ipynb`, compares XGBoost against it.
+Run `01_logistic_regression.ipynb` from top to bottom for the main analysis. `02_xgboost_experiment.ipynb` compares XGBoost against it and overwrites `model.joblib`.
 
 ## Workflow
 
@@ -125,7 +139,7 @@ From the training data and the logistic regression coefficients:
 
 ## XGBoost experiment
 
-`02_xgboost_experiment.ipynb` repeats the full workflow and adds XGBoost to ask whether a gradient boosting model does better. Running it also saves the final fitted pipeline and its threshold to `model.joblib` for later deployment.
+`02_xgboost_experiment.ipynb` repeats the full workflow and adds XGBoost to ask whether a gradient boosting model does better. Running it also saves the final fitted pipeline and its threshold to `model.joblib`, which the app loads.
 
 5-fold stratified cross-validation on the training data (churn class):
 
@@ -142,7 +156,7 @@ Held-out test set, each model at its own cross-validated threshold (0.60 for bot
 | Logistic Regression (balanced) | 0.540 | 0.706 | 0.612 | 0.842 |
 | XGBoost (tuned) | 0.563 | 0.727 | 0.635 | 0.848 |
 
-**Conclusion:** the two models perform about the same. The test set has only about 374 churners, so a gap of this size is within the margin of error. The final model stays balanced logistic regression because the selection rule was fixed in advance (XGBoost needed a cross-validated F1 gain of at least 0.01; it gained 0.007), and because it is simpler and easier to explain. The test set was already used once for logistic regression, so both models are reported side by side rather than choosing the winner from test results. The tuned XGBoost settings use depth-1 trees, which suggests the signal in this dataset is mostly additive.
+**Conclusion:** the two models perform about the same. The test set has only 374 churners, so a gap of this size is within the margin of error. The final model stays balanced logistic regression because the selection rule was fixed in advance (XGBoost needed a cross-validated F1 gain of at least 0.01; it gained 0.007), and because it is simpler and easier to explain. The test set was already used once for logistic regression, so both models are reported side by side rather than choosing the winner from test results. The tuned XGBoost settings use depth-1 trees, which suggests the signal in this dataset is mostly additive.
 
 ## Limitations
 
@@ -151,4 +165,8 @@ Held-out test set, each model at its own cross-validated threshold (0.60 for bot
 - The threshold is chosen to maximise F1. A real deployment should choose it from the actual cost of a retention offer versus a lost customer.
 
 ## Next steps
-- Deploy the saved model in a small Streamlit app.
+
+- Validate uploaded files in the app and show clear error messages.
+- Calibrate the probabilities, or drop class weights and lower the threshold.
+- Pin dependency versions in `requirements.txt`.
+- Choose the threshold from real retention costs.
