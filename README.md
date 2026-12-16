@@ -26,16 +26,11 @@ Source:
 
 ```text
 CUSTOMER-CHURN-PREDICTION/
-<<<<<<< Updated upstream
-├── code.ipynb                # Main analysis: logistic regression pipeline
-├── xgboost_experiment.ipynb  # Extended analysis: XGBoost vs logistic regression
-=======
-|── 01_logistic_regression.ipynb  # Main analysis: logistic regression pipeline
-|── 02_xgboost_experiment.ipynb   # Extended analysis: XGBoost vs logistic regression
->>>>>>> Stashed changes
+├── 01_logistic_regression.ipynb  # Main analysis: logistic regression pipeline
+├── 02_xgboost_experiment.ipynb   # Extended analysis: XGBoost vs logistic regression
 ├── README.md
-├── requirements.txt          # Python dependencies
-└── Telco-Customer-Churn.csv  # IBM Telco churn dataset
+├── requirements.txt              # Python dependencies
+└── Telco-Customer-Churn.csv      # IBM Telco churn dataset
 ```
 
 ## Setup and run
@@ -156,7 +151,4 @@ Held-out test set, each model at its own cross-validated threshold (0.60 for bot
 - The threshold is chosen to maximise F1. A real deployment should choose it from the actual cost of a retention offer versus a lost customer.
 
 ## Next steps
-
-- Use nested cross-validation for an unbiased tuned score.
-- Choose the threshold using a cost-based approach.
 - Deploy the saved model in a small Streamlit app.
