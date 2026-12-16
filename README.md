@@ -26,7 +26,8 @@ Source:
 
 ```text
 CUSTOMER-CHURN-PREDICTION/
-├── code.ipynb                # Analysis and modelling notebook
+├── code.ipynb                # Main analysis: logistic regression pipeline
+├── xgboost_experiment.ipynb  # Extended analysis: XGBoost vs logistic regression
 ├── README.md
 ├── requirements.txt          # Python dependencies
 └── Telco-Customer-Churn.csv  # IBM Telco churn dataset
@@ -80,7 +81,7 @@ Open `code.ipynb` and run the cells from top to bottom.
 | Logistic Regression (`class_weight="balanced"`) | 0.517 | 0.801 | 0.628 | 0.846 |
 | Random Forest (`class_weight="balanced"`) | 0.568 | 0.640 | 0.602 | 0.823 |
 
-Balanced logistic regression has the best F1 and by far the best recall. Its ROC-AUC matches the baseline because `class_weight` shifts the decision threshold but does not change how well customers are ranked.
+Balanced logistic regression has the best F1 and by far the best recall. Its ROC-AUC matches the baseline in this run (0.846). Class weights change the fitted model, but here they mainly trade precision for recall rather than improving how well customers are ranked.
 
 ## Threshold tuning
 
@@ -122,14 +123,35 @@ From the training data and the logistic regression coefficients:
 
 `tenure`, `MonthlyCharges` and `TotalCharges` are strongly related, so their individual coefficients should not be over-interpreted.
 
+## XGBoost experiment
+
+`xgboost_experiment.ipynb` repeats the full workflow and adds XGBoost to ask whether a gradient boosting model does better. Running it also saves the final fitted pipeline and its threshold to `model.joblib` for later deployment.
+
+5-fold stratified cross-validation on the training data (churn class):
+
+| Model | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|
+| Logistic Regression (balanced) | 0.517 | 0.801 | 0.628 | 0.846 |
+| XGBoost (default settings) | 0.526 | 0.793 | 0.632 | 0.847 |
+| XGBoost (tuned, 64-combination grid) | 0.518 | 0.822 | 0.635 | 0.850 |
+
+Held-out test set, each model at its own cross-validated threshold (0.60 for both):
+
+| Model | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|
+| Logistic Regression (balanced) | 0.540 | 0.706 | 0.612 | 0.842 |
+| XGBoost (tuned) | 0.563 | 0.727 | 0.635 | 0.848 |
+
+**Conclusion:** the two models perform about the same. The test set has only about 374 churners, so a gap of this size is within the margin of error. The final model stays balanced logistic regression because the selection rule was fixed in advance (XGBoost needed a cross-validated F1 gain of at least 0.01; it gained 0.007), and because it is simpler and easier to explain. The test set was already used once for logistic regression, so both models are reported side by side rather than choosing the winner from test results. The tuned XGBoost settings use depth-1 trees, which suggests the signal in this dataset is mostly additive.
+
 ## Limitations
 
 - This is a public sample dataset with no observation date or defined future churn window, so the model predicts the dataset's existing `Churn` label. It should not be treated as evidence of performance on a real customer population.
-- Hyperparameters were not tuned; this is a baseline.
+- Logistic regression hyperparameters were not tuned. XGBoost was tuned with a small grid, and its best settings sit at the edge of that grid.
 - The threshold is chosen to maximise F1. A real deployment should choose it from the actual cost of a retention offer versus a lost customer.
 
 ## Next steps
 
-- Tune hyperparameters with cross-validation.
-- Try gradient boosting models.
+- Use nested cross-validation for an unbiased tuned score.
 - Choose the threshold using a cost-based approach.
+- Deploy the saved model in a small Streamlit app.
