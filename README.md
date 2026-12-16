@@ -164,9 +164,3 @@ Held-out test set, each model at its own cross-validated threshold (0.60 for bot
 - Logistic regression hyperparameters were not tuned. XGBoost was tuned with a small grid, and its best settings sit at the edge of that grid.
 - The threshold is chosen to maximise F1. A real deployment should choose it from the actual cost of a retention offer versus a lost customer.
 
-## Next steps
-
-- Validate uploaded files in the app and show clear error messages.
-- Calibrate the probabilities, or drop class weights and lower the threshold.
-- Pin dependency versions in `requirements.txt`.
-- Choose the threshold from real retention costs.
