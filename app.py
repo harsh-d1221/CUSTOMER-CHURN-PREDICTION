@@ -12,7 +12,8 @@ threshold=saved["threshold"]
 
 st.caption(f"Loaded {saved['name']} with threshold {threshold:.2f}")
 st.info(
-    f"Customers with a churn probability of {threshold:.0%} or higher  are flagged. This is a risk estimate, not a certainty."
+    f"Customers with a risk score of {threshold * 100:.0f} or higher (out of 100) are flagged. "
+    "The score ranks risk; it is not the exact chance of leaving."
 )
 
 uploaded_file=st.file_uploader("Upload a csv file",type=["csv"])
@@ -33,8 +34,8 @@ if uploaded_file:
         features["TotalCharges"].astype(str).str.strip(),
         errors="coerce",
     ).fillna(0)
-    churn_probabilities = model.predict_proba(features)[:, 1]
-    predictions = (churn_probabilities >= threshold).astype(int)
+    Churn_risk_score = model.predict_proba(features)[:, 1]
+    predictions = (Churn_risk_score>= threshold).astype(int)
 
     
     total = len(predictions)
@@ -46,9 +47,9 @@ if uploaded_file:
     col2.metric("Flagged as churn risk", f"{flagged:,}")
     col3.metric("Share flagged", f"{share_flagged:.1%}")
 
-    display_columns=["customerID","Churn probability (%)","Predicted churn"]
+    display_columns=["customerID","Churn_risk_score","Predicted churn"]
     results=customers.copy()
-    results["Churn probability (%)"] = (churn_probabilities * 100).round(1)
+    results["Churn_risk_score"] = (Churn_risk_score * 100).round(1)
     results["Predicted churn"] = [
         "Yes" if prediction == 1 else "No"
         for prediction in predictions    ]
