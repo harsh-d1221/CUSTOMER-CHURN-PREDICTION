@@ -47,9 +47,9 @@ if uploaded_file:
     col2.metric("Flagged as churn risk", f"{flagged:,}")
     col3.metric("Share flagged", f"{share_flagged:.1%}")
 
-    display_columns=["customerID","Churn_risk_score","Predicted churn"]
+    display_columns=["customerID","Churn risk score","Predicted churn"]
     results=customers.copy()
-    results["Churn_risk_score"] = (Churn_risk_score * 100).round(1)
+    results["Churn risk score"] = (Churn_risk_score * 100).round(1)
     results["Predicted churn"] = [
         "Yes" if prediction == 1 else "No"
         for prediction in predictions    ]

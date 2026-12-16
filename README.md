@@ -99,7 +99,7 @@ Balanced logistic regression has the best F1 and by far the best recall. Its ROC
 
 ## Threshold tuning
 
-A customer is flagged as a churner when the predicted churn probability is at least the threshold. Using out-of-fold probabilities on the training set, F1 peaks at a threshold of **0.60**.
+A customer is flagged as a churner when the predicted churn risk score is at least the threshold. Using out-of-fold probabilities on the training set, F1 peaks at a threshold of **0.60**.
 
 | Threshold | Precision | Recall | F1 | Share flagged |
 |---|---|---|---|---|
