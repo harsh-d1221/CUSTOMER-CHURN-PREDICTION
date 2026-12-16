@@ -26,6 +26,13 @@ if uploaded_file:
             "TotalCharges"
         ]
     customers=pd.read_csv(uploaded_file)
+    required = ["customerID"] + list(model.feature_names_in_)
+    missing = [col for col in required if col not in customers.columns]
+    if missing:
+        st.error(f"Your file is missing these columns: {', '.join(missing)}")
+        st.stop()
+
+        
     st.title("Data Preview")
     st.dataframe(customers[preview_columns].head())
 
